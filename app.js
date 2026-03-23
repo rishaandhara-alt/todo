@@ -1,6 +1,11 @@
 import { CEREBRAS_API_KEY } from "./cerebras-config.js";
 
 const storageKey = "smart-todo-local-state";
+const defaultModel = "llama3.1-8b";
+const supportedModels = new Set([
+  "llama3.1-8b",
+  "qwen-3-235b-a22b-instruct-2507",
+]);
 
 const state = {
   aiDrafts: [],
@@ -11,6 +16,7 @@ const state = {
       content: "Hi! I can summarize paragraphs, help plan tasks, or just chat with you.",
     },
   ],
+  selectedModel: defaultModel,
   todos: [],
 };
 
@@ -18,6 +24,7 @@ const els = {
   chatForm: document.querySelector("#chat-form"),
   chatInput: document.querySelector("#chat-input"),
   chatLog: document.querySelector("#chat-log"),
+  modelSelect: document.querySelector("#model-select"),
   plannerAddAll: document.querySelector("#planner-add-all"),
   plannerDrafts: document.querySelector("#planner-drafts"),
   plannerInput: document.querySelector("#planner-input"),
@@ -65,6 +72,11 @@ function attachEvents() {
     if (!els.todoExtra.classList.contains("hidden")) {
       els.todoExtra.focus();
     }
+  });
+
+  els.modelSelect.addEventListener("change", () => {
+    state.selectedModel = normalizeModel(els.modelSelect.value);
+    saveLocalState();
   });
 
   els.plannerSubmit.addEventListener("click", async () => {
@@ -340,6 +352,7 @@ function saveLocalState() {
   localStorage.setItem(
     storageKey,
     JSON.stringify({
+      selectedModel: normalizeModel(state.selectedModel),
       todos: sortTodos(state.todos),
     }),
   );
@@ -350,14 +363,19 @@ function loadLocalState() {
     const raw = localStorage.getItem(storageKey);
     if (!raw) {
       state.todos = [];
+      syncModelSelect();
       return;
     }
 
     const parsed = JSON.parse(raw);
     state.todos = Array.isArray(parsed.todos) ? sortTodos(parsed.todos) : [];
+    state.selectedModel = normalizeModel(parsed.selectedModel);
   } catch {
     state.todos = [];
+    state.selectedModel = defaultModel;
   }
+
+  syncModelSelect();
 }
 
 async function askCerebras(messages) {
@@ -368,7 +386,7 @@ async function askCerebras(messages) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "llama3.1-8b",
+      model: state.selectedModel,
       messages,
     }),
   });
@@ -480,4 +498,16 @@ function buildExtraInfo(extraInfo, summary, paragraph) {
 
 function setPlannerStatus(message) {
   els.plannerStatus.textContent = message;
+}
+
+function normalizeModel(value) {
+  return supportedModels.has(value) ? value : defaultModel;
+}
+
+function syncModelSelect() {
+  if (!els.modelSelect) {
+    return;
+  }
+
+  els.modelSelect.value = normalizeModel(state.selectedModel);
 }

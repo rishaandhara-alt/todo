@@ -34,8 +34,15 @@
               <span>Fully local todo storage</span>
             </div>
             <p class="auth-help">
-              Todos are saved in this browser. AI planner and chat call Cerebras directly with `llama3.1-8b`.
+              Todos are saved in this browser. AI planner and chat call Cerebras directly with your existing API key.
             </p>
+            <label class="model-picker" for="model-select">
+              <span class="model-picker-label">AI model</span>
+              <select id="model-select">
+                <option value="llama3.1-8b">llama3.1-8b</option>
+                <option value="qwen-3-235b-a22b-instruct-2507">qwen-3-235b-a22b-instruct-2507</option>
+              </select>
+            </label>
           </div>
         </section>
 

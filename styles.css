@@ -156,6 +156,37 @@ input[type="password"] {
   border-radius: 24px;
 }
 
+.model-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.model-picker-label {
+  color: var(--accent-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.model-picker select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.model-picker select:focus {
+  border-color: rgba(225, 105, 65, 0.55);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+  transform: translateY(-1px);
+}
+
 .auth-user {
   margin: 14px 0;
 }
